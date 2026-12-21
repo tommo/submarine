@@ -93,6 +93,7 @@ BACKENDS = {
         bridge_script="claude_main.py",
         fallback_model="opus",
         default_models=[
+            ("claude-fable-5-2", "Fable 5.2"),
             ("claude-fable-5-1", "Fable 5.1"),
             # The CLI's alias (claude 2.1.280+ maps it to claude-opus-5-5).
             ("opus", "Opus 5.5"),
@@ -173,6 +174,10 @@ BACKENDS = {
         bridge_script="pi_main.py",
         fallback_model="claude-sonnet-5",
         default_models=[
+            ("claude-fable-5-2", "Claude Fable 5.2"),
+            ("claude-opus-5-5", "Claude Opus 5.5"),
+            ("claude-sonnet-5-5", "Claude Sonnet 5.5"),
+            ("claude-haiku-5-5", "Claude Haiku 5.5"),
             ("claude-fable-5-1", "Claude Fable 5.1"),
             ("claude-opus-5", "Claude Opus 5"),
             ("claude-sonnet-5", "Claude Sonnet 5"),

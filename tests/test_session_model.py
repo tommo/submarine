@@ -455,3 +455,11 @@ class EffortOnResumeTest(unittest.TestCase):
         models = dict(specs.BACKENDS["claude"].default_models)
         self.assertEqual(models["opus"], "Opus 5.5")
         self.assertIn("claude-opus-5-5", models)
+
+    def test_claude_and_pi_offer_the_current_anthropic_models(self):
+        from backend import specs
+        for backend in ("claude", "pi"):
+            models = dict(specs.BACKENDS[backend].default_models)
+            for mid in ("claude-fable-5-2", "claude-opus-5-5",
+                        "claude-sonnet-5-5", "claude-haiku-5-5"):
+                self.assertIn(mid, models, backend)
