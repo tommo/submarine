@@ -291,6 +291,47 @@ def is_available(name: str, settings: Optional[dict] = None) -> bool:
     return spec.available is None or spec.available()
 
 
+CACHED_MODELS_FILE = os.path.expanduser("~/.claude/sublime_cached_models.json")
+
+
+def _load_cached_models(path: str = CACHED_MODELS_FILE) -> dict:
+    try:
+        import json
+        with open(path) as f:
+            data = json.load(f)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def picker_models(backend: str, settings_models: Optional[dict] = None,
+                  cached: Optional[dict] = None) -> List[List[str]]:
+    """The model picker's list for `backend`.
+
+    The user's `models[backend]` setting wins outright. Otherwise the built-in
+    list comes first and the Refresh-models cache only appends ids it lacks:
+    the cache is a snapshot (often of an older built-in list), and letting it
+    replace the built-ins hid every model added after it was written.
+    """
+    explicit = (settings_models or {}).get(backend)
+    if explicit:
+        return [list(m) for m in explicit]
+    # Exact lookup: get() falls back to claude, whose list would leak in.
+    try:
+        spec = all_backends().get(backend)
+    except Exception:
+        spec = BACKENDS.get(backend)
+    models = [list(m) for m in (spec.default_models if spec else [])]
+    if cached is None:
+        cached = _load_cached_models()
+    seen = {m[0] for m in models}
+    for m in cached.get(backend) or []:
+        if isinstance(m, (list, tuple)) and m and m[0] not in seen:
+            seen.add(m[0])
+            models.append(list(m))
+    return models
+
+
 def default_models_dict(settings: Optional[dict] = None) -> Dict[str, List[List[str]]]:
     """Backwards-compat shape for legacy DEFAULT_MODELS consumers (list-of-lists)."""
     return {

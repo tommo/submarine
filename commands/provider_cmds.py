@@ -807,24 +807,7 @@ class SubmarineSelectModelCommand(sublime_plugin.WindowCommand):
 
     def _get_models(self, backend):
         settings = sublime.load_settings(SETTINGS_FILE)
-        all_models = dict(settings.get("models", {}) or {})
-        cached_file = os.path.expanduser("~/.claude/sublime_cached_models.json")
-        if os.path.exists(cached_file):
-            try:
-                import json as _json
-                with open(cached_file) as f:
-                    cached = _json.load(f)
-                for b, models in cached.items():
-                    if b not in all_models:
-                        all_models[b] = models
-            except Exception:
-                pass
-        if backend not in all_models:
-            try:
-                all_models[backend] = [list(m) for m in backend_specs.get(backend).default_models]
-            except Exception:
-                all_models[backend] = backend_specs.default_models_dict().get(backend, [])
-        models = list(all_models.get(backend, []) or [])
+        models = backend_specs.picker_models(backend, settings.get("models", {}) or {})
         if backend == "grok":
             try:
                 from backend import grok as grok_backend
@@ -974,11 +957,9 @@ class SubmarineRefreshModelsCommand(sublime_plugin.WindowCommand):
             except Exception as e:
                 print("[Submarine] refresh models claude error: %s" % e)
 
-            for backend_name, fallback_models in backend_specs.default_models_dict().items():
-                if backend_name not in cached:
-                    cached[backend_name] = fallback_models
-
-            cache_path = os.path.expanduser("~/.claude/sublime_cached_models.json")
+            # Only what was fetched: the pickers already merge the built-in
+            # lists, and a copy of them here would go stale.
+            cache_path = backend_specs.CACHED_MODELS_FILE
             os.makedirs(os.path.dirname(cache_path), exist_ok=True)
             with open(cache_path, "w") as f:
                 _json.dump(cached, f, indent=2)

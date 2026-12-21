@@ -1117,24 +1117,8 @@ class SubmarineSwitchCommand(sublime_plugin.WindowCommand):
 
 def _models_for_backend(backend, active_session=None):
     settings = sublime.load_settings(SETTINGS_FILE)
-    all_models = dict(settings.get("models", {}) or {})
-    cached_models_file = os.path.expanduser("~/.claude/sublime_cached_models.json")
-    if os.path.exists(cached_models_file):
-        try:
-            import json as _json
-            with open(cached_models_file) as f:
-                cached = _json.load(f)
-            for b, models in cached.items():
-                if b not in all_models:
-                    all_models[b] = models
-        except Exception:
-            pass
-    backend_models = all_models.get(backend, [])
-    if not backend_models:
-        try:
-            backend_models = backend_specs.get(backend).default_models
-        except Exception:
-            backend_models = []
+    backend_models = backend_specs.picker_models(
+        backend, settings.get("models", {}) or {})
     if backend == "grok":
         try:
             from backend import grok as grok_backend
